@@ -9,7 +9,7 @@ A small version of AniSpeakArchive that runs entirely in the browser, so it can 
 | Semantic search | `bge-m3` on GPU | `bge-small-en-v1.5`: papers embedded at build time, queries embedded in the browser with transformers.js |
 | Fusion / rerank | RRF + cross-encoder reranker | RRF, no reranker |
 | Facets | LLM annotations (Qwen) | The same Qwen annotations, unchanged |
-| Knowledge graph | — | Species × linguistic-feature graph (`data/graph.json`), species resolved to the GBIF taxonomy |
+| Knowledge graph | — | Species × linguistic-feature graph (`data/graph.json`), species resolved to the GBIF taxonomy; Explore heatmap and graph-based answers in Ask AI |
 | Ask AI | Live, GPU-hosted LLM | 4 pre-written answers (drafted by Claude) that cite only records retrieved from the demo corpus |
 | Accounts, bookmarks | Yes | No |
 
@@ -20,6 +20,7 @@ demo/
   site/                    # what GitHub Pages serves
     index.html, app.js, style.css
     explore.js             # Explore tab: species x feature heatmap over data/graph.json
+    graphrag.js            # Ask AI: answers "which animals show X?" from the graph (no LLM)
     data/papers.json       # paper records + facets
     data/embeddings.bin    # float32 [n_papers x 384], same order as papers.json
     data/meta.json

@@ -2,7 +2,8 @@
 // Hybrid search (MiniSearch BM25 + bge-small dense vectors, fused with RRF) running in the browser,
 // facet filtering, paper pages with citations and similar papers, and pre-generated Ask AI examples.
 
-import { loadGraph, renderExplore } from "./explore.js";
+import { loadGraph, renderExplore, graphIndex, speciesRowKey } from "./explore.js";
+import { graphAnswer, wireGraphAnswer } from "./graphrag.js";
 
 const TRANSFORMERS_URL = "https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.5.1";
 const PAGE_SIZE = 20;
@@ -194,7 +195,7 @@ function mountSearch() {
       <section>
         <div class="results-head">
           <div id="count" class="muted"></div>
-          <label class="muted" style="font-size:14px">Sort
+          <label class="muted small">Sort
             <select id="sort">
               <option value="">Relevance</option>
               <option value="cited">Most cited</option>
@@ -445,7 +446,7 @@ function renderPaper(id) {
   document.title = `${p.title} · AniSpeakArchive Demo`;
   const sim = similarTo(p);
   const tagRows = [["Taxa", "taxa", p.taxa], ["Modality", "modality", p.modality], ["Domain", "themes", p.themes], ["Setting", "methods", p.methods]].filter(([, , v]) => v.length);
-  const featRows = p.features.map((f) => `<li><a class="chip" style="text-decoration:none" href="#/?features=${encodeURIComponent(f)}">${esc(f)}</a>${p.feature_evidence[f] ? ` <span class="muted">“${esc(p.feature_evidence[f])}”</span>` : ""}</li>`).join("");
+  const featRows = p.features.map((f) => `<li><a class="chip" style="text-decoration:none" href="#/?features=${encodeURIComponent(f)}">${esc(f)}</a>${p.feature_evidence[f] ? ` <span class="muted">“${esc(p.feature_evidence[f])}”</span>` : ""}<span class="graph-links" data-f="${esc(f)}"></span></li>`).join("");
   app.innerHTML = `
     <article class="paper">
       <a class="back" href="#/" id="backLink">← Back</a>
@@ -453,17 +454,17 @@ function renderPaper(id) {
         <div class="meta">${p.year ? `<span>${p.year}</span>` : ""}${p.venue ? `<span>${esc(p.venue)}</span>` : ""}<span>Cited by ${p.cited_by.toLocaleString()}</span>${p.is_oa ? "<span>Open access</span>" : ""}</div>
         <h1>${esc(p.title)}</h1>
         <p class="authors muted">${esc(p.authors.join(", "))}${p.n_authors > p.authors.length ? ` and ${p.n_authors - p.authors.length} more` : ""}</p>
-        ${p.institutions.length ? `<p class="muted" style="font-size:13px;margin:0">${esc(p.institutions.join(" · "))}</p>` : ""}
+        ${p.institutions.length ? `<p class="muted small" style="margin:0">${esc(p.institutions.join(" · "))}</p>` : ""}
         <div class="links">
           ${p.doi ? `<a class="btn sm" href="https://doi.org/${esc(p.doi)}" target="_blank" rel="noopener">DOI ↗</a>` : ""}
           ${p.oa_url ? `<a class="btn sm" href="${esc(p.oa_url)}" target="_blank" rel="noopener">Full text ↗</a>` : ""}
           <a class="btn sm" href="https://openalex.org/${esc(p.id)}" target="_blank" rel="noopener">OpenAlex ↗</a>
         </div>
-        ${p.summary ? `<section><h2>Summary <span class="muted" style="font-weight:400;font-size:13px">· LLM-generated</span></h2><p>${esc(p.summary)}</p></section>` : ""}
+        ${p.summary ? `<section><h2>Summary <span class="muted">· LLM-generated</span></h2><p>${esc(p.summary)}</p></section>` : ""}
         <section><h2>Abstract</h2><p class="abstract">${esc(p.abstract)}</p></section>
         ${p.species.length ? `<section><h2>Species mentioned</h2><div class="chips">${p.species.map((x) => `<span class="chip">${esc(x)}</span>`).join("")}</div></section>` : ""}
-        ${featRows ? `<section><h2>Linguistic features <span class="muted" style="font-weight:400;font-size:13px">· with the evidence the model quoted</span></h2><ul class="evidence">${featRows}</ul></section>` : ""}
-        ${tagRows.length ? `<section><h2>Tags</h2>${tagRows.map(([k, key, v]) => `<div class="chips" style="margin-bottom:6px"><span class="muted" style="font-size:13px;min-width:76px">${k}</span>${v.map((t) => `<a class="chip" style="text-decoration:none" href="#/?${key}=${encodeURIComponent(t)}">${esc(t)}</a>`).join("")}</div>`).join("")}${p.topic ? `<div class="chips"><span class="muted" style="font-size:13px;min-width:76px">Topic</span><span class="chip alt">${esc(p.topic)}</span></div>` : ""}</section>` : ""}
+        ${featRows ? `<section><h2>Linguistic features <span class="muted">· with the evidence the model quoted</span></h2><ul class="evidence">${featRows}</ul></section>` : ""}
+        ${tagRows.length ? `<section><h2>Tags</h2>${tagRows.map(([k, key, v]) => `<div class="chips" style="margin-bottom:6px"><span class="muted tag-k">${k}</span>${v.map((t) => `<a class="chip" style="text-decoration:none" href="#/?${key}=${encodeURIComponent(t)}">${esc(t)}</a>`).join("")}</div>`).join("")}${p.topic ? `<div class="chips"><span class="muted tag-k">Topic</span><span class="chip alt">${esc(p.topic)}</span></div>` : ""}</section>` : ""}
         <section class="cite-box"><h2>Cite</h2>
           <div class="cite-tabs"><button class="btn sm active" data-fmt="apa">APA</button><button class="btn sm" data-fmt="bib">BibTeX</button><button class="btn sm" id="copyCite" style="margin-left:auto">Copy</button></div>
           <pre class="cite" id="cite"></pre>
@@ -488,6 +489,22 @@ function renderPaper(id) {
     catch { e.target.textContent = "Select & copy"; }
     setTimeout(() => (e.target.textContent = "Copy"), 1500);
   });
+  fillGraphLinks(p);
+}
+
+// Each feature on a paper page links to its cell in the Explore heatmap, once per animal the paper names.
+async function fillGraphLinks(p) {
+  await loadGraph();
+  const gi = graphIndex();
+  const keys = gi?.paperTaxa.get(p.id);
+  if (!keys || S.mounted !== "paper") return;
+  const taxa = [...keys].map((k) => gi.taxa.get(k));
+  app.querySelectorAll(".graph-links").forEach((el) => {
+    const f = el.dataset.f;
+    const nm = (t) => { const c = t.common || t.name; return c.charAt(0).toUpperCase() + c.slice(1); };
+    const links = taxa.map((t) => `<a href="#/explore?by=species&cell=${encodeURIComponent(`${speciesRowKey(t)}|${f}`)}" title="Open ${esc(nm(t))} × ${esc(f)} in Explore">${esc(nm(t))}</a>`);
+    el.innerHTML = `<span class="gl-label">In map:</span> ${links.slice(0, 4).join(" · ")}${links.length > 4 ? ` <span class="muted">+${links.length - 4}</span>` : ""}`;
+  });
 }
 
 // ---------- Ask AI ----------
@@ -500,7 +517,7 @@ function renderAsk(params) {
         <h1>Ask AI</h1>
         <p class="muted">In the full system, Ask AI plans search queries, retrieves papers from the archive, and writes an answer grounded in them with numbered citations.</p>
       </div>
-      <div class="ask-banner"><strong>Demo:</strong> live generation needs a GPU-hosted LLM, so this page replays pre-generated answers. Each answer cites only papers retrieved from this demo's sample. Pick a question:</div>
+      <div class="ask-banner"><strong>Demo:</strong> live generation needs a GPU-hosted LLM, so this page replays pre-written answers (drafted by Claude). Each answer cites only papers retrieved from this demo's sample. Pick a question:</div>
       <div class="starters">${S.ask.map((a, i) => `<button class="starter ${i === active ? "active" : ""}" data-i="${i}">${esc(a.question)}</button>`).join("")}</div>
       <div class="thread" id="thread"></div>
       <form class="ask-input" id="askForm">
@@ -533,6 +550,10 @@ async function playAnswer(a) {
   if (thread._token !== token) return;
   await step(`Grounding answer in top ${a.n_retrieved} records`, 500);
   if (thread._token !== token) return;
+  await loadGraph();
+  const ga = graphAnswer(a.question, { esc, byId: S.byId, cited: new Set(a.references.map((r) => r.id)) });
+  if (ga) await step("Traversing the knowledge graph for every matching species", 400);
+  if (thread._token !== token) return;
 
   const idFor = new Map(a.references.map((r) => [r.citation_id, r.id]));
   let html = marked.parse(a.answer_markdown);
@@ -543,8 +564,14 @@ async function playAnswer(a) {
   card.className = "card answer flash";
   card.innerHTML = `${html}
     <div class="answer-foot"><span class="conf">Confidence: ${esc(a.confidence)}</span>${a.limitations ? `<span class="muted">${esc(a.limitations)}</span>` : ""}</div>
-    <div class="refs"><h3 style="margin:0 0 8px;font-size:14px">References</h3><ol>${a.references.map((r) => `<li><span class="num">[${r.citation_id}]</span><span><a href="#/paper/${encodeURIComponent(r.id)}">${esc(r.title)}</a> <span class="muted">· ${esc(r.authors[0] || "")}${r.n_authors > 1 ? " et al." : ""}${r.year ? `, ${r.year}` : ""}</span></span></li>`).join("")}</ol></div>`;
+    <div class="refs"><h3 class="refs-h">References</h3><ol>${a.references.map((r) => `<li><span class="num">[${r.citation_id}]</span><span><a href="#/paper/${encodeURIComponent(r.id)}">${esc(r.title)}</a> <span class="muted">· ${esc(r.authors[0] || "")}${r.n_authors > 1 ? " et al." : ""}${r.year ? `, ${r.year}` : ""}</span></span></li>`).join("")}</ol></div>`;
   thread.appendChild(card);
+  if (ga) {
+    const g = document.createElement("div");
+    g.innerHTML = ga.html;
+    thread.appendChild(g.firstElementChild);
+    wireGraphAnswer(thread);
+  }
 }
 
 async function askFree(q) {
@@ -556,13 +583,16 @@ async function askFree(q) {
   app.querySelectorAll(".starter").forEach((b) => b.classList.remove("active"));
   const thread = $("#thread");
   thread._token = Symbol();
-  thread.innerHTML = `<div class="bubble-q">${esc(q)}</div><div class="card"><p style="margin-top:0"><strong>Live answers aren't available in this static demo.</strong> The full system sends retrieved papers to a GPU-hosted LLM. Here are the papers it would retrieve for your question:</p><div class="similar" id="freeHits"><span class="muted">Searching…</span></div></div>`;
+  await loadGraph();
+  const ga = graphAnswer(q, { esc, byId: S.byId });
+  thread.innerHTML = `<div class="bubble-q">${esc(q)}</div>${ga ? ga.html : ""}<div class="card"><p style="margin-top:0"><strong>${ga ? "Written answers need" : "Live answers aren't available in this static demo."}</strong> ${ga ? "a GPU-hosted LLM, which this static demo doesn't have. The graph result above needs no LLM." : "The full system sends retrieved papers to a GPU-hosted LLM."} Here are the papers hybrid search retrieves for your question:</p><div class="similar" id="freeHits"><span class="muted">Searching…</span></div></div>`;
+  if (ga) wireGraphAnswer(thread);
   ensureEmbedder();
   const { ids } = await retrieve(q);
   const hits = ids.slice(0, 6).map((j) => S.papers[j]);
   $("#freeHits").innerHTML = hits.length
     ? hits.map((s) => `<a href="#/paper/${encodeURIComponent(s.id)}"><div>${esc(s.title)}</div><div class="meta">${esc(authorLine(s, 2))}${s.year ? ` · ${s.year}` : ""}</div></a>`).join("") +
-      `<p class="muted" style="font-size:13px;margin:6px 0 0">${S.embedState === "ready" ? "Hybrid search." : "Keyword search (semantic model still loading)."} <a href="#/?q=${encodeURIComponent(q)}">See all results →</a></p>`
+      `<p class="muted small" style="margin:6px 0 0">${S.embedState === "ready" ? "Hybrid search." : "Keyword search (semantic model still loading)."} <a href="#/?q=${encodeURIComponent(q)}">See all results →</a></p>`
     : `<span class="muted">No matching papers in this sample.</span>`;
 }
 

@@ -101,6 +101,21 @@ The strongest edges in the current sample:
 - bottlenose dolphin → Individual Variation;
 - honeybee → Displacement (the waggle dance).
 
+Each feature on a paper page also links to its Explore cell, once per animal the paper names.
+
+## Graph-based answers in Ask AI (GraphRAG)
+
+Ask AI's written answers come from the top-10 retrieved papers. That works for "how" and "why" questions, but not for "which animals show X?": the answer can only mention species that happen to appear in those ten papers. [demo/site/graphrag.js](../demo/site/graphrag.js) answers these questions from the graph instead:
+
+1. **Entity linking.** The question is matched against a lexicon of the 12 features (e.g. "combinatorial", "call sequences" → Syntax; "signature whistles" → Individual Variation) and of taxa (common and scientific names from the graph, plus group words such as "bats" → Chiroptera or "birds" → Aves).
+2. **Traversal.** With a feature, every taxon linked to it is collected, limited to the named group if there is one. With only an animal, every feature reported for that group is collected.
+3. **Ranking.** Taxa with direct evidence come first, then those with the most papers.
+4. **Grounding.** Each taxon is shown with the evidence quote and links to its papers. Co-reported links are shown faded with dashed citation markers.
+
+It is deterministic, runs in the browser and uses no LLM. It appears under the written answer for the example questions, and above the retrieved papers for typed questions. Questions that name no feature or animal (e.g. "deep learning for detecting calls") get no graph answer. "Human" is not used as a filter, because "syntax like humans" is a comparison.
+
+For the example question "Which species show evidence of syntax in their calls?", the graph returns **52 taxa across 54 papers**, 32 of them with direct evidence. The 9 papers the written answer cites cover **11** of those taxa. This is the gap the graph closes. Note that the comparison counts taxa, not correctness: some graph links come from annotation errors or are co-reported.
+
 ## Findings about the production species data
 
 Building the graph exposed two issues in the production species normalization. They affect species facets and counts in the full app, not only the graph.
@@ -127,7 +142,7 @@ Building the graph exposed two issues in the production species normalization. T
 
 ## Next steps
 
-- **Graph-based retrieval for Ask AI (GraphRAG):** for questions like "which species show syntax?", collect every linked taxon and its evidence from the graph instead of relying on top-k retrieval. Measure how many more species it recovers than top-k retrieval does.
+- **Combine graph and text in the full app:** pass the graph's taxon list and evidence to the LLM as context, so written answers to "which animals" questions become complete too, and evaluate entity linking on real user questions.
 - **Per-pair extraction** for multi-species papers, if co-reported links turn out to mislead.
 - **Fix the production species cache:** one ID system, and group words resolved before the vernacular index.
 - **Link prediction** on the full-corpus graph, to suggest species–feature combinations likely to be studied next.

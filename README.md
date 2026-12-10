@@ -16,7 +16,7 @@ The repository currently supports:
 - dense embeddings and reranking for hybrid retrieval;
 - a Flask web app with search APIs, faceted browsing, citations, bookmarks, auth, and an Ask-AI experience;
 - a species × linguistic-feature knowledge graph built from the LLM annotations, with species resolved to the GBIF taxonomy and an evidence quote on every link;
-- a static demo that runs entirely in the browser (GitHub Pages): hybrid search, an Explore view of the knowledge graph, and pre-written Ask AI examples.
+- a static demo that runs entirely in the browser (GitHub Pages): hybrid search, an Explore view of the knowledge graph, pre-written Ask AI examples, and graph-based answers (GraphRAG) for "which animals show X?" questions.
 
 ## Architecture at a glance
 

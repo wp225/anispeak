@@ -16,7 +16,7 @@ const SHORT = {
   "Cultural Transmission": "Cultural transmission", "Individual Variation": "Individual variation",
   "Vocal Learning": "Vocal learning", "Emotion/Affect": "Emotion / affect",
 };
-const CLASS_NAMES = {
+export const CLASS_NAMES = {
   Mammalia: "mammals", Aves: "birds", Insecta: "insects", Amphibia: "amphibians", Actinopterygii: "ray-finned fishes",
   Arachnida: "arachnids", Crocodylia: "crocodilians", Gastropoda: "snails & slugs", Malacostraca: "crustaceans",
   Squamata: "lizards & snakes", Reptilia: "reptiles",
@@ -31,6 +31,19 @@ export async function loadGraph() {
   if (!G.data) G.data = await fetch("data/graph.json").then((r) => (r.ok ? r.json() : null)).catch(() => null);
   return G.data;
 }
+
+// Shared with graphrag.js and the paper page.
+export function graphRows(rank) {
+  if (!G.data) return null;
+  G.prepared ||= prepare(G.data);
+  return build(G.data, rank);
+}
+export function graphIndex() {
+  if (!G.data) return null;
+  G.prepared ||= prepare(G.data);
+  return { graph: G.data, ...G.prepared };
+}
+export const speciesRowKey = (t) => groupOf(t, "species").key;
 
 function prepare(graph) {
   const taxa = new Map(graph.taxa.map((t) => [t.key, t]));
@@ -81,7 +94,7 @@ function build(graph, rank) {
   return [...rows.values()];
 }
 
-function label(row) {
+export function label(row) {
   const ts = [...row.members.values()];
   if (row.rank === "species" && !row.coarse) {
     const common = ts.map((t) => t.common).find((c) => c && c.toLowerCase() !== row.key.toLowerCase());
