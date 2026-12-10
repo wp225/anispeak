@@ -13,6 +13,8 @@ flowchart TD
     E --> F[Hybrid index build: BM25 + dense + rerank]
     F --> G[Flask APIs and search UI]
     F --> H[Ask-AI retrieval service]
+    D --> I[Species x feature knowledge graph]
+    I --> J[Static demo: Explore view]
 ```
 
 ## Components
@@ -37,9 +39,18 @@ The final corpus is converted into a search-ready format and indexed with hybrid
 
 The Flask app in [app.py](../app.py) wires the search service, the Ask-AI service, and the HTTP routes. The app exposes paper search, faceted browsing, auth, bookmarks, citations, and answer generation.
 
+### 6. Knowledge graph
+
+[demo/build/build_species_graph.py](../demo/build/build_species_graph.py) turns the annotations into a graph that links each taxon to the linguistic features reported for it. Each link carries the supporting papers and the evidence quotes. Species names are resolved to GBIF backbone keys with their full lineage, reusing the production species cache. Links are paper-level, and each one is marked as direct or co-reported. Details are in [knowledge-graph.md](knowledge-graph.md).
+
+### 7. Static demo
+
+[demo/](../demo) is a browser-only version of the app for GitHub Pages, built from a sample of about 500 papers from the production corpus. Keyword search runs with MiniSearch, semantic search with `bge-small` through transformers.js, and the two are fused with RRF as in the full app. It also has the knowledge-graph Explore view and pre-written Ask AI examples. A GitHub Actions workflow ([.github/workflows/deploy-demo.yml](../.github/workflows/deploy-demo.yml)) publishes it.
+
 ## Design tradeoffs
 
 - The pipeline favors resumability and staged execution over a single monolithic job.
 - The retrieval stack combines lexical and dense signals so that exact terminology and semantic similarity both contribute to ranking.
 - The project is designed to run on GPU hardware for embeddings and reranking, but the code also contains fallback logic for CPU execution where possible.
 - The Ask-AI experience is grounded in retrieved records rather than free-form external knowledge, which is a useful constraint for trustworthy retrieval.
+- The knowledge graph links species and features at paper level rather than running a second per-pair extraction. It labels co-reported links instead of correcting them, trading some precision for no extra LLM cost.

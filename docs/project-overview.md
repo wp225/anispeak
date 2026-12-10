@@ -34,6 +34,8 @@ The retrieval stack uses:
 - a reranker to refine candidate results;
 - a retrieval-aware Ask-AI service that grounds responses in indexed records.
 
+On top of the annotations, a species × linguistic-feature knowledge graph links each animal to the features reported for it, with an evidence quote for each link. A static demo exposes it as an Explore view. See [knowledge-graph.md](knowledge-graph.md).
+
 ## 4. Data
 
 The repository uses OpenAlex as the source corpus. The pipeline expects a local snapshot or a remote fetch step and produces intermediate and final JSONL files under the data directory.
@@ -94,6 +96,7 @@ The repository makes several limitations clear through its structure:
 - The training setup uses silver labels and heuristics rather than fully curated ground truth.
 - The current tests are lightweight and do not provide end-to-end retrieval evaluation.
 - Some runtime paths assume lab-specific model locations, such as the Qwen model path in [pipeline_config.yaml](../pipeline_config.yaml).
+- Building the knowledge graph exposed two issues in the production species cache. It stores two ID systems (Catalogue of Life IDs and GBIF backbone integers), so one species can get two IDs. Its common-name index also maps some generic words to unrelated species, such as "dolphins" to mahi-mahi. See [knowledge-graph.md](knowledge-graph.md).
 
 These constraints are important for a portfolio project because they show maturity: the work is implemented, but the reliability story is still tied to scaling and evaluation discipline.
 

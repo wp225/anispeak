@@ -4,6 +4,9 @@ AniSpeakArchive is a retrieval-oriented ML system for scholarly papers in animal
 
 
 Yes, UI is AI made.
+
+![AniSpeakArchive pipeline: OpenAlex snapshot (~411M records) → pre-filter and deduplicate (~118M) → SciBERT relevance filter (~101K positives) → Qwen-2.5-14B strict verifier and metadata extraction (~50K curated) → GBIF taxonomy normalization → LanceDB index (BM25 + vectors) → Flask search, facets and paper pages](figures/pipeline-figure.png)
+
 ## What is implemented
 
 The repository currently supports:
@@ -11,7 +14,9 @@ The repository currently supports:
 - a four-stage pipeline for downloading OpenAlex data, filtering for relevance, annotating papers, and rebuilding a search index;
 - a SciBERT-based relevance classifier with training and inference code;
 - dense embeddings and reranking for hybrid retrieval;
-- a Flask web app with search APIs, faceted browsing, citations, bookmarks, auth, and an Ask-AI experience.
+- a Flask web app with search APIs, faceted browsing, citations, bookmarks, auth, and an Ask-AI experience;
+- a species × linguistic-feature knowledge graph built from the LLM annotations, with species resolved to the GBIF taxonomy and an evidence quote on every link;
+- a static demo that runs entirely in the browser (GitHub Pages): hybrid search, an Explore view of the knowledge graph, and pre-written Ask AI examples.
 
 ## Architecture at a glance
 
@@ -21,6 +26,8 @@ The system follows a simple flow:
 2. select likely-relevant papers with a BERT classifier;
 3. enrich the retained papers with metadata and domain annotations;
 4. index the normalized documents and serve them through the app.
+
+On top of the annotations, a knowledge graph links each animal to the linguistic features reported for it (for example, zebra finch → Vocal Learning), with the supporting papers and the evidence quoted for each link. It answers questions such as "which animals show turn-taking?", which need every case rather than the top search results. See [docs/knowledge-graph.md](docs/knowledge-graph.md).
 
 A fuller description is available in [docs/architecture.md](docs/architecture.md).
 
@@ -61,6 +68,7 @@ Key parts of the repository:
 - [anispeakarchive/](anispeakarchive) — Flask app, API routes, index logic, and service layer.
 - [configs/](configs) — runtime configuration for the app and the classifier.
 - [tests/](tests) — lightweight regression tests for schema and API behavior.
+- [demo/](demo) — the static GitHub Pages demo and the scripts that build its data, including the knowledge graph ([demo/README.md](demo/README.md)).
 
 ## Evidence-based portfolio notes
 
@@ -70,6 +78,7 @@ This repository is strongest as a systems and ML engineering project rather than
 
 - [docs/project-overview.md](docs/project-overview.md) — portfolio-style case study.
 - [docs/architecture.md](docs/architecture.md) — system architecture and data flow.
+- [docs/knowledge-graph.md](docs/knowledge-graph.md) — the species × linguistic-feature graph: data model, species resolution, and known issues.
 - [docs/data-and-evaluation.md](docs/data-and-evaluation.md) — data provenance, preprocessing, and evaluation status.
 - [docs/experiments.md](docs/experiments.md) — implemented experiments and current evidence gaps.
 - [docs/reproducibility.md](docs/reproducibility.md) — setup and reproduction guidance.

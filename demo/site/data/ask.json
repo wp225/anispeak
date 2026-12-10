@@ -1,36 +1,25 @@
 [
  {
   "question": "What vocalizations do humpback whales use to communicate?",
-  "answer_markdown": "Humpback whales are best known for **song**: long, structured sequences produced mainly by males, especially during the breeding season [5][10].\n\n### How song is structured\n- Songs are hierarchical: individual sounds (**units**) are grouped into **phrases**, and phrases into **themes** [9][5]. Units typically last 1–2 s with similar silent gaps, and some carry harmonics above 22 kHz, giving song a broader frequency range than earlier recordings suggested [9].\n- Measured source levels reach roughly 171–189 dB re 1 µPa at 1 m [9].\n- The repertoire includes harmonic sounds, non-harmonic sounds and pulsed sounds. Many units also contain **non-linear features** such as frequency jumps, chaos, subharmonics and biphonation, which are produced by the vibrating membranes of the larynx [2][4]. These non-linearities may carry information about body size and fitness [4].\n\n### Song as culture\nSong structure is shared across a population and changes over time, which strongly implies cultural transmission [5]. Humpbacks (and bowhead whales) are among the few baleen whales whose songs change within and between seasons, with individuals using vocal learning to converge on a shared version [6].\n\n### What song is for\nThe function is still debated:\n- **Sexual advertisement / mate competition** is the classic explanation [5].\n- **Organizing males**: off Maui, singers were usually lone adults that sang until joined by other males, and interactions were mostly non-agonistic, suggesting song helps coordinate male associations [10].\n- **Long-range sonar**: a minority view holds that singers use song echoes to locate other whales, with modelled ranges of up to about 6 km on breeding grounds [3][1]. Its proponents acknowledge that recordings of the echoes are still lacking [1].\n\nSong is not limited to breeding grounds. Tagged whales on an Antarctic feeding ground produced well-structured song while actively diving, in one case alongside feeding lunges [8].",
+  "answer_markdown": "Humpback whales use two broad kinds of vocalization: **song**, produced by males, and a separate repertoire of **social sounds** [3][1].\n\n### Song\n- Song is produced mainly by males, primarily during the breeding season, and can continue for long periods [3][10].\n- It is usually described as hierarchical: sound **units** are grouped into **phrases**, and phrases into **themes** [6][3]. Units mostly last 1–2 s with similar silent gaps, some carry harmonics above 22 kHz, and source levels reach about 171–189 dB re 1 µPa at 1 m [6].\n- That hierarchy is debated: one analysis argues songs may be *heterarchical*, with rhythms driven by cycles of breathing and internal air recirculation [8].\n- Song is not limited to breeding grounds. Tagged whales on an Antarctic feeding ground sang structured song, sometimes while diving and feeding [7].\n\n### Song as culture\n- All singers in a population share the song, and it changes over time, which strongly implies cultural transmission [3][9].\n- Changes can be gradual (\"evolutionary\") or sudden, when a population adopts a new song (\"revolutionary\") [9]. Songs recorded at a migratory stopover suggest song spreads eastward across the South Pacific through acoustic contact on migration routes [9].\n- Humpback and bowhead whales are among the few baleen whales whose songs change within and between seasons; whales use vocal learning to converge on one shared version [4].\n\n### Social sounds\n- Migrating east Australian humpbacks used **34 call types** outside of song. 21 matched units of the current song but were used singly; 13 were stable over three years and not part of the song [1].\n\n### What song is for\nThe function is unresolved [3]:\n- **Sexual advertisement**, the classic explanation [3][2].\n- **Organizing males**: off Maui, singers were usually lone adults who sang until joined by other males, mostly in brief, non-aggressive interactions, sometimes leading to cooperation around a female [10].\n- **Sonar**: one model proposes males use song as long-range sonar to locate other whales up to about 6 km away [2]. This is a minority view.",
   "confidence": "high",
-  "limitations": "Based on abstracts from a 476-paper demo sample. Non-song social sounds (for example feeding calls) are not well represented in the retrieved records.",
+  "limitations": "Based on 10 retrieved abstracts, mostly about song. Only one paper describes non-song social sounds in detail, and the abstracts give few acoustic measurements.",
   "references": [
    {
     "citation_id": 1,
-    "id": "W2808064178",
-    "title": "The Sonar Model for Humpback Whale Song Revised",
-    "year": 2018,
+    "id": "W2076039138",
+    "title": "The social vocalization repertoire of east Australian migrating humpback whales (Megaptera novaeangliae)",
+    "year": 2007,
     "authors": [
-     "Eduardo Mercado"
+     "Rebecca A. Dunlop",
+     "Michael J. Noad",
+     "Douglas H. Cato"
     ],
-    "n_authors": 1,
-    "venue": "Frontiers in Psychology"
+    "n_authors": 4,
+    "venue": "The Journal of the Acoustical Society of America"
    },
    {
     "citation_id": 2,
-    "id": "W4406761333",
-    "title": "Study of Non-Linearities in Humpback Whale Song Units",
-    "year": 2025,
-    "authors": [
-     "Yann Doh",
-     "Dorian Cazau",
-     "Giulia Lamaj"
-    ],
-    "n_authors": 9,
-    "venue": "Journal of Marine Science and Engineering"
-   },
-   {
-    "citation_id": 3,
     "id": "W2151054198",
     "title": "A sonar model for humpback whale song",
     "year": 2000,
@@ -42,20 +31,7 @@
     "venue": "IEEE Journal of Oceanic Engineering"
    },
    {
-    "citation_id": 4,
-    "id": "W2531574694",
-    "title": "A study of vocal nonlinearities in humpback whale songs: from production mechanisms to acoustic analysis",
-    "year": 2016,
-    "authors": [
-     "Dorian Cazau",
-     "Olivier Adam",
-     "Thierry Aubin"
-    ],
-    "n_authors": 5,
-    "venue": "Scientific Reports"
-   },
-   {
-    "citation_id": 5,
+    "citation_id": 3,
     "id": "W2063354442",
     "title": "Humpback whale song: A new review",
     "year": 2003,
@@ -66,7 +42,7 @@
     "venue": "The Journal of the Acoustical Society of America"
    },
    {
-    "citation_id": 6,
+    "citation_id": 4,
     "id": "W4392405039",
     "title": "Culture and traditions in vocal communication of cetaceans: a review (Cetartiodactyla: Cetacea)",
     "year": 2024,
@@ -79,7 +55,20 @@
     "venue": "Lynx new series"
    },
    {
-    "citation_id": 8,
+    "citation_id": 6,
+    "id": "W2015246898",
+    "title": "Vertical array measurements of humpback whale songs",
+    "year": 2004,
+    "authors": [
+     "Whitlow W. L. Au",
+     "Marc O. Lammers",
+     "Adam A. Pack"
+    ],
+    "n_authors": 4,
+    "venue": "The Journal of the Acoustical Society of America"
+   },
+   {
+    "citation_id": 7,
     "id": "W2037496439",
     "title": "Humpback Whale Song and Foraging Behavior on an Antarctic Feeding Ground",
     "year": 2012,
@@ -92,17 +81,29 @@
     "venue": "PLoS ONE"
    },
    {
-    "citation_id": 9,
-    "id": "W2015246898",
-    "title": "Vertical array measurements of humpback whale songs",
-    "year": 2004,
+    "citation_id": 8,
+    "id": "W2041427949",
+    "title": "Understanding the structure of humpback whale songs (L)",
+    "year": 2012,
     "authors": [
-     "Whitlow W. L. Au",
-     "Marc O. Lammers",
-     "Adam A. Pack"
+     "Eduardo Mercado",
+     "Stephen Handel"
     ],
-    "n_authors": 4,
+    "n_authors": 2,
     "venue": "The Journal of the Acoustical Society of America"
+   },
+   {
+    "citation_id": 9,
+    "id": "W2971721157",
+    "title": "Migratory convergence facilitates cultural transmission of humpback whale song",
+    "year": 2019,
+    "authors": [
+     "Clare Owen",
+     "Luke Rendell",
+     "Rochelle Constantine"
+    ],
+    "n_authors": 11,
+    "venue": "Royal Society Open Science"
    },
    {
     "citation_id": 10,
@@ -122,23 +123,48 @@
  },
  {
   "question": "How do birds learn songs from their parents?",
-  "answer_markdown": "In songbirds, the young usually learn from an **adult tutor** rather than strictly from a parent. In lab studies of zebra finches the tutor is typically an adult male, often the father, and only males sing [2][10].\n\n### Two phases of learning\n1. **Memorization**: during a sensitive period early in life, a juvenile listens to and memorizes adult song, forming an acoustic template [2][9]. Hearing a tutor's song activates the caudal pallium (an auditory region) rather than the song-production system, suggesting this is where the tutor memory is stored [10].\n2. **Sensorimotor practice**: the young bird then sings imperfect *plastic song* and gradually matches it to the template until it becomes stereotyped (crystallized) [1][9]. During this phase, neurons in the song nucleus HVC become selective for the bird's own song, likely shaped by auditory feedback [1].\n\nPractice is intensive. Juvenile zebra finches sing over a thousand times a day in dense clusters, and song structure advances during practice and partly regresses during rest [6].\n\n### Social contact matters\n- Passive playback of recorded song produces poor learning, whereas interactive or live tutoring works much better [2].\n- Even one day of social interaction with an adult tutor significantly improves learning, mainly by raising the pupil's attention to song [5]. Tutors also modify songs directed at pupils, much as humans adjust speech for infants [5].\n\n### Learning plus predispositions\nBirds raised without a tutor still sing, but their songs are abnormal, which points to an innate component [9]. Introductory notes before song are learned from the tutor yet still appear when the model lacks them [3]. Nightingales learn element sequences and song sequences in different ways [4].\n\nWhat a bird learns can also be biased by its environment: white-crowned sparrows tutored during traffic-noise playback preferentially copied higher-frequency songs that are less masked by noise [7].",
+  "answer_markdown": "Young songbirds learn by **listening to an adult tutor during a sensitive period, memorizing the song, then practising until their own singing matches it** [2][4][10].\n\n### Two phases: memorize, then practise\n- Juvenile white-crowned sparrows first memorize an adult's song, then gradually match their own vocalizations to that memory during \"plastic song\" [2].\n- In zebra finches only males sing, and they develop their song mainly in a short sensitive period early in life by memorizing and imitating adult conspecifics [4].\n- Practice is intense: juveniles sing over a thousand times a day, in dense clusters. Song improves during practice bouts and partly regresses during rest, and reducing practice slows development [8].\n- Hearing matters. Birds must hear themselves to develop normal song, and young chaffinches raised in isolation sang abnormal songs until exposed to recordings of wild chaffinch song [7][6].\n\n### Who the tutor is\n- In the lab, the most reliable way to get a close copy is to house a single young zebra finch with one adult male. Passive playback of taped song produces poor learning [4].\n- When zebra finches were raised by Bengalese finch foster parents, they copied the foster father's song elements, but kept zebra-finch timing [1].\n- Even the introductory notes before a song are learned from the tutor [5].\n\n### Learning is guided by inborn predispositions\n- Swamp sparrows learn only songs built from swamp sparrow syllables, even when reared in isolation [3].\n- Learned songs keep species-specific features. Zebra finch timing stays zebra finch-like under a foreign tutor [1], and birds tutored without introductory notes still produce note-like sounds before their songs [5].\n- Learning can be structured: nightingales copy individual elements as wholes (\"gestalt\" learning) but learn sequences of songs more like a list [9].\n\n### What happens in the brain\n- A forebrain loop (Area X and LMAN) is needed to *learn* song but not to sing a song already learned [6].\n- HVC neurons become selective for the bird's own song as it develops [2]. Neurons in the caudal neostriatum respond more strongly to the tutor's song in birds that copied it more accurately, suggesting the memory is stored there [10].\n- Dopamine neurons signal when a bird's singing is worse than predicted, a \"performance error\" that guides practice towards the memorized target [1].",
   "confidence": "high",
-  "limitations": "Most evidence comes from a few laboratory species (zebra finch, white-crowned sparrow). Only some studies specify that the tutor is a parent.",
+  "limitations": "Based on 10 retrieved abstracts, mostly laboratory studies of zebra finches and sparrows. The tutor is usually an adult male or a recording, not necessarily the biological father, and field evidence is limited.",
   "references": [
    {
     "citation_id": 1,
+    "id": "W2559981943",
+    "title": "Dopamine neurons encode performance error in singing birds",
+    "year": 2016,
+    "authors": [
+     "Vikram Gadagkar",
+     "Pavel A. Puzerey",
+     "Ruidong Chen"
+    ],
+    "n_authors": 6,
+    "venue": "Science"
+   },
+   {
+    "citation_id": 2,
     "id": "W1769475717",
     "title": "Development of neural selectivity for birdsong during vocal learning",
     "year": 1993,
     "authors": [
-     "Susan F. Volman"
+     "SF Volman"
     ],
     "n_authors": 1,
     "venue": "Journal of Neuroscience"
    },
    {
-    "citation_id": 2,
+    "citation_id": 3,
+    "id": "W2094695244",
+    "title": "Selective Vocal Learning in a Sparrow",
+    "year": 1977,
+    "authors": [
+     "Peter Marler",
+     "Susan Peters"
+    ],
+    "n_authors": 2,
+    "venue": "Science"
+   },
+   {
+    "citation_id": 4,
     "id": "W2092524481",
     "title": "Birdsong learning in the laboratory, with especial reference to the song of the Zebra Finch (Taeniopygia guttata)",
     "year": 2011,
@@ -149,7 +175,7 @@
     "venue": "Interaction Studies Social Behaviour and Communication in Biological and Artificial Systems"
    },
    {
-    "citation_id": 3,
+    "citation_id": 5,
     "id": "W3122131887",
     "title": "Introductory gestures before songbird vocal displays are shaped by learning and biological predispositions",
     "year": 2021,
@@ -162,31 +188,32 @@
     "venue": "Proceedings of the Royal Society B Biological Sciences"
    },
    {
-    "citation_id": 4,
-    "id": "W2169912655",
-    "title": "THE ROLE OF HIERARCHY LEVELS IN VOCAL IMITATIONS OF SONGBIRDS",
-    "year": 2001,
+    "citation_id": 6,
+    "id": "W2135045229",
+    "title": "A comparative study of the behavioral deficits following lesions of various parts of the zebra finch song system: implications for vocal learning",
+    "year": 1991,
     "authors": [
-     "Jasmin Cirillo"
+     "Constance Scharff",
+     "Fernando Nottebohm"
     ],
-    "n_authors": 1,
-    "venue": "Cybernetics & Systems"
+    "n_authors": 2,
+    "venue": "Journal of Neuroscience"
    },
    {
-    "citation_id": 5,
-    "id": "W2413528993",
-    "title": "Mechanisms underlying the social enhancement of vocal learning in songbirds",
-    "year": 2016,
+    "citation_id": 7,
+    "id": "W2145458676",
+    "title": "An introduction to birdsong and the avian song system",
+    "year": 1997,
     "authors": [
-     "Yining Chen",
-     "Laura E. Matheson",
-     "Jon T. Sakata"
+     "Eliot A. Brenowitz",
+     "Daniel Margoliash",
+     "Kathy W. Nordeen"
     ],
     "n_authors": 3,
-    "venue": "Proceedings of the National Academy of Sciences"
+    "venue": "Journal of Neurobiology"
    },
    {
-    "citation_id": 6,
+    "citation_id": 8,
     "id": "W2151322588",
     "title": "Diurnal oscillation of vocal development associated with clustered singing by juvenile songbirds",
     "year": 2015,
@@ -199,66 +226,40 @@
     "venue": "Journal of Experimental Biology"
    },
    {
-    "citation_id": 7,
-    "id": "W2896405626",
-    "title": "Acoustic adaptation to city noise through vocal learning by a songbird",
-    "year": 2018,
-    "authors": [
-     "Dana L. Moseley",
-     "Graham E. Derryberry",
-     "Jennifer N. Phillips"
-    ],
-    "n_authors": 7,
-    "venue": "Proceedings of the Royal Society B Biological Sciences"
-   },
-   {
     "citation_id": 9,
-    "id": "W197181036",
-    "title": "Effects of learning on the motor gestures of birdsong",
-    "year": 2009,
+    "id": "W2169912655",
+    "title": "THE ROLE OF HIERARCHY LEVELS IN VOCAL IMITATIONS OF SONGBIRDS",
+    "year": 2001,
     "authors": [
-     "Franz Goller"
+     "Jasmin Cirillo Dietmar Todt"
     ],
     "n_authors": 1,
-    "venue": "Frontiers in Systems Neuroscience"
+    "venue": "Cybernetics & Systems"
    },
    {
     "citation_id": 10,
-    "id": "W2123386632",
-    "title": "Memory in the making: localized brain activation related to song learning in young songbirds",
-    "year": 2010,
+    "id": "W2162356040",
+    "title": "Localized neuronal activation in the zebra finch brain is related to the strength of song learning",
+    "year": 2000,
     "authors": [
-     "Sharon M. H. Gobes",
-     "Matthijs A. Zandbergen",
-     "Johan J. Bolhuis"
+     "Johan J. Bolhuis",
+     "Guus G. O. Zijlstra",
+     "Ardie M. den Boer‐Visser"
     ],
-    "n_authors": 3,
-    "venue": "Proceedings of the Royal Society B Biological Sciences"
+    "n_authors": 4,
+    "venue": "Proceedings of the National Academy of Sciences"
    }
   ],
   "n_retrieved": 10
  },
  {
   "question": "What is the role of infrasound in elephant communication?",
-  "answer_markdown": "Elephants use **low-frequency rumbles**, including infrasonic components below the range of human hearing, mainly for **long-distance communication**. This helps them find mates and keep separated family groups together [2].\n\n### Why infrasound?\n- Low-frequency sound attenuates less than higher frequencies and is well suited to long-range propagation [4][2]. In the review literature, most long-distance elephant communication is attributed to infrasonic calls together with chemical signals, while close-range interactions also use visual and tactile signals [2].\n- **Weather shapes the range.** In Etosha National Park, temperature inversions after sunset can more than double the communication range, to over 10 km on clear, cold, calm nights, with peak conditions 1–2 h after sunset [5][6].\n\n### Rumble characteristics\nAt a zoo in Germany, over 1,350 rumbles were recorded in one month: 1–8 s long, with fundamentals of 10–25 Hz plus harmonics. Many came in rapid sequences, suggesting exchanges between animals [1].\n\n### A seismic channel?\nRumbles also produce **seismic (Rayleigh) waves** in the ground, with a modelled range of about 2 km under ideal conditions [8]. The same study concluded that seismic detection is unlikely to exceed airborne range in normal conditions. It may still help when airborne sound is limited, or as part of multimodal signalling [8]. Combining seismic and infrasound sensors can capture rumbles and movement signals that acoustic sensors alone miss [1].\n\n### Open questions\nThe function of many specific call types remains to be confirmed. Recording known individuals and running playback experiments is identified as the next step [2].",
+  "answer_markdown": "Infrasound, sound below the range of human hearing, appears to be elephants' main channel for **long-distance communication** [1][3].\n\n### Why it matters\n- Elephants live in complex societies and need to find mates and keep groups together over large distances. Most long-distance communication is probably infrasonic calls plus chemical signals; at short range they also use visual and tactile displays [1].\n- Low frequencies are well suited to travelling far [3].\n\n### Range depends on the weather\n- In Etosha National Park, temperature inversions on clear, cold, calm nights more than double communication range. Under the best conditions, 1–2 h after sunset, ranges over **10 km** are likely [4][5].\n- This daily cycle may shape when elephants call and how they behave [4].\n\n### How elephants produce it\n- An excised larynx produced infrasonic calls through self-sustained vocal-fold vibration, with no neural control. That is the same mechanism humans use to sing, not a special muscular one like a cat's purr [10].\n\n### A possible seismic channel\n- Low-frequency rumbles and foot stomps also travel through the ground. Signals around 20 Hz were well above background noise at 40 m, and models suggest detection up to 16 km for rumbles and 32 km for stomps, *if* elephants can sense them [9].\n- Another study found rumbles produce surface waves with a potential range of about 2 km, but concluded seismic detection probably doesn't beat airborne hearing in normal conditions. It may help when acoustic range is limited [6].\n\n### Still unknown\n- The function of many specific calls has not been confirmed. The next step proposed is recording known individuals and testing calls with playback [1].\n- Low-cost infrasound detectors have been built to make field monitoring easier [2].\n\n*Note:* two retrieved papers are about **seabirds**, not elephants. They propose that albatrosses may use ocean infrasound to navigate [7][8].",
   "confidence": "medium",
-  "limitations": "Several retrieved records are about infrasound in other contexts (seabird navigation, urban noise) and are not cited. Evidence on function comes mainly from a review and propagation models, not playback experiments.",
+  "limitations": "Based on 10 retrieved abstracts. Several are reviews, models or device descriptions rather than behavioural experiments, and two are about seabirds rather than elephants. Direct evidence of which calls carry which messages is thin.",
   "references": [
    {
     "citation_id": 1,
-    "id": "W7134231690",
-    "title": "Monitoring Zoo Elephant Rumble Activity Using Combined Seismic and Acoustic Data",
-    "year": 2026,
-    "authors": [
-     "Fabian Limberger",
-     "Georg Rümpker",
-     "Ronja Wesemann"
-    ],
-    "n_authors": 6,
-    "venue": "Ecology and Evolution"
-   },
-   {
-    "citation_id": 2,
     "id": "W4244096879",
     "title": "Elephant communication",
     "year": 2000,
@@ -269,7 +270,20 @@
     "venue": "Zoo Biology"
    },
    {
-    "citation_id": 4,
+    "citation_id": 2,
+    "id": "W2996230117",
+    "title": "A Portable System for Detecting Infrasound Using a Microcontroller",
+    "year": 2019,
+    "authors": [
+     "Steven Bergren",
+     "Carl D. Latino",
+     "Christopher A. Varnon"
+    ],
+    "n_authors": 4,
+    "venue": "International Journal of Comparative Psychology"
+   },
+   {
+    "citation_id": 3,
     "id": "W2046586801",
     "title": "Auditory communication, meteorology and the Umwelt.",
     "year": 2002,
@@ -280,7 +294,7 @@
     "venue": "Journal of comparative psychology"
    },
    {
-    "citation_id": 5,
+    "citation_id": 4,
     "id": "W2004262641",
     "title": "Abiotic controls on elephant communication",
     "year": 1994,
@@ -293,7 +307,7 @@
     "venue": "The Journal of the Acoustical Society of America"
    },
    {
-    "citation_id": 6,
+    "citation_id": 5,
     "id": "W1908800688",
     "title": "Atmospheric Controls On Elephant Communication",
     "year": 1995,
@@ -306,94 +320,81 @@
     "venue": "Journal of Experimental Biology"
    },
    {
-    "citation_id": 8,
+    "citation_id": 6,
     "id": "W2043665623",
     "title": "Seismic waves from elephant vocalizations: A possible communication mode?",
     "year": 2004,
     "authors": [
-     "Roland H. Günther",
+     "R. H. Gunther",
      "Caitlin E. O'Connell‐Rodwell",
      "S. L. Klemperer"
     ],
     "n_authors": 3,
     "venue": "Geophysical Research Letters"
+   },
+   {
+    "citation_id": 7,
+    "id": "W3217366713",
+    "title": "Infrasound as a Cue for Seabird Navigation",
+    "year": 2021,
+    "authors": [
+     "Samantha C. Patrick",
+     "Jelle Assink",
+     "Mathieu Basille"
+    ],
+    "n_authors": 20,
+    "venue": "Frontiers in Ecology and Evolution"
+   },
+   {
+    "citation_id": 8,
+    "id": "W4387448364",
+    "title": "Albatross movement suggests sensitivity to infrasound cues at sea",
+    "year": 2023,
+    "authors": [
+     "Natasha Gillies",
+     "Lucía Martina Martín López",
+     "Olivier F. C. den Ouden"
+    ],
+    "n_authors": 12,
+    "venue": "Proceedings of the National Academy of Sciences"
+   },
+   {
+    "citation_id": 9,
+    "id": "W2078200029",
+    "title": "Seismic properties of Asian elephant (Elephas maximus) vocalizations and locomotion",
+    "year": 2000,
+    "authors": [
+     "Caitlin E. O'Connell‐Rodwell",
+     "Byron T. Arnason",
+     "Lynette A. Hart"
+    ],
+    "n_authors": 3,
+    "venue": "The Journal of the Acoustical Society of America"
+   },
+   {
+    "citation_id": 10,
+    "id": "W1971987896",
+    "title": "How Low Can You Go? Physical Production Mechanism of Elephant Infrasonic Vocalizations",
+    "year": 2012,
+    "authors": [
+     "Christian T. Herbst",
+     "Angela S. Stoeger",
+     "Roland Frey"
+    ],
+    "n_authors": 7,
+    "venue": "Science"
    }
   ],
   "n_retrieved": 10
  },
  {
   "question": "Which species show evidence of syntax in their calls?",
-  "answer_markdown": "Within this sample, the strongest evidence for **compositional syntax** (combining meaningful calls so that both the parts and their order determine the meaning) comes from songbirds, with growing evidence in primates.\n\n### Birds\n- **Japanese tit (*Parus minor*)**: the clearest case. Receivers treat 'ABC' calls as *scan for danger* and 'D' calls as *approach*, and respond to 'ABC-D' with both behaviours. Reversing the order to 'D-ABC' mostly eliminates the response [1]. This is described as the first experimental evidence of compositional syntax in a wild animal [1][2].\n- **Great tit (*Parus major*)**: also extracts different meanings from component mobbing calls and their combination [6]. Sensitivity to reversed order varies by season, which may explain the partly contrasting results between the two tit species [9].\n- **Southern pied babbler**: combines alert and recruitment calls into mobbing sequences that have been proposed as compositional [6].\n- **Chestnut-crowned babbler**: maternal contact calls combine a core 'piping' element with other elements ('peow-pipe', 'beg-pipe'), and playbacks show the combined forms elicit different responses [3].\n- **Tits and chickadees as a family**: the ordered FD call combination occurs in nearly all Parid species and probably arose 11–26 million years ago [4].\n\n### Primates\n- **Chimpanzees**: combine 'alarm-huus' and 'waa-barks' when they encounter snakes. In playbacks, the combination drew stronger responses than either call alone, suggesting a compositional, syntax-like structure [8].\n- **Common marmosets**: Markov-chain analyses show call sequences beyond two-call pairs, up to eight or nine calls, with hints of internal organization [7].\n\n### Other mammals\n- **Banded mongoose**: single calls have a segmental structure: the first part signals caller identity and the second the current activity, a form of 'phonological' combination rather than syntax between meaningful calls [10].\n\nWhether these cases are comparable to human syntax is still debated. Some authors argue there is a layer of simpler, non-hierarchical syntax in language that animal call combinations can usefully be compared with [5][2].",
-  "confidence": "high",
-  "limitations": "Limited to species present in the demo sample; other reported cases (for example in other primates or cetaceans) may be missing. Most examples involve two-call combinations.",
+  "answer_markdown": "Several birds and primates combine calls in ordered, meaningful ways. However, no animal has shown the generative, hierarchical syntax of human language [6].\n\n### Birds\n- **Japanese tit** (*Parus minor*) and **southern pied babbler** (*Turdoides bicolor*) combine alert and recruitment calls into a sequence that attracts others to mob a predator. This has been proposed as compositional syntax [1].\n- **Great tit** (*Parus major*) extracts different meanings from the two parts of its mobbing call and notices when their order is reversed [1]. Its reaction to reversed order changes with season, so context matters [2].\n- **Coal tit** (*Periparus ater*) also reacts to reversed great tit mobbing calls, though differently from great tits themselves [1].\n\n### Primates\n- **Campbell's monkeys**: males combine six loud call types into context-specific sequences, for falling trees, neighbouring groups and specific predators. They add calls to sequences and recombine sequences, described as perhaps the most complex \"proto-syntax\" known [9].\n- **White-handed gibbons** assemble call notes into songs. Predator-induced songs differ from normal songs in note order, and listeners respond to the difference [5].\n- **Wedge-capped capuchin monkeys** (*Cebus olivaceus*) combine call types in a predictable order into compound calls [7].\n- **Black-fronted titi monkeys** produce alarm sequences that seem to encode both predator type and location [8].\n- **Chimpanzees** and other great apes: there is promising observational evidence of call combinations, but more experiments are needed [3][4].\n\n### How strong is the evidence?\n- Animals show meaningful combinatorial sequences, sometimes compositional, but no generativity or hierarchical structure [6].\n- Even in tits, sensitivity to call order does not prove they use compositional syntax to add information [1].\n- Call combinations have also been reported in New World primates, suggesting basic combinatorial communication arose early in the primate lineage [8].",
+  "confidence": "medium",
+  "limitations": "Based on 10 retrieved abstracts, mostly about birds and primates. Evidence ranges from ordered call combinations to claims of compositional syntax, and these are not the same thing. Other groups, such as cetaceans and bats, are not covered by these results.",
   "references": [
    {
     "citation_id": 1,
-    "id": "W2295532861",
-    "title": "Experimental evidence for compositional syntax in bird calls",
-    "year": 2016,
-    "authors": [
-     "Toshitaka N. Suzuki",
-     "David J. Wheatcroft",
-     "Michael Griesser"
-    ],
-    "n_authors": 3,
-    "venue": "Nature Communications"
-   },
-   {
-    "citation_id": 2,
-    "id": "W2886051835",
-    "title": "Call combinations in birds and the evolution of compositional syntax",
-    "year": 2018,
-    "authors": [
-     "Toshitaka N. Suzuki",
-     "David J. Wheatcroft",
-     "Michael Griesser"
-    ],
-    "n_authors": 3,
-    "venue": "PLoS Biology"
-   },
-   {
-    "citation_id": 3,
-    "id": "W4308470200",
-    "title": "Syntax-like Structures in Maternal Contact Calls of Chestnut-Crowned Babblers (Pomatostomus ruficeps)",
-    "year": 2022,
-    "authors": [
-     "Silvan Spiess",
-     "Helen K. Mylne",
-     "Sabrina Engesser"
-    ],
-    "n_authors": 7,
-    "venue": "International Journal of Primatology"
-   },
-   {
-    "citation_id": 4,
-    "id": "W4411869296",
-    "title": "Birds combined calls more than 11 million years ago",
-    "year": 2025,
-    "authors": [
-     "Ambre Salis",
-     "Robin Ryder",
-     "Axel Molina"
-    ],
-    "n_authors": 5,
-    "venue": "Scientific Reports"
-   },
-   {
-    "citation_id": 5,
-    "id": "W2887025330",
-    "title": "Compositionality in animals and humans",
-    "year": 2018,
-    "authors": [
-     "Simon William Townsend",
-     "Sabrina Engesser",
-     "Sabine Stoll"
-    ],
-    "n_authors": 5,
-    "venue": "PLoS Biology"
-   },
-   {
-    "citation_id": 6,
     "id": "W2955259061",
     "title": "Syntax manipulation changes perception of mobbing call sequences across passerine species",
     "year": 2019,
@@ -406,33 +407,7 @@
     "venue": "Ethology"
    },
    {
-    "citation_id": 7,
-    "id": "W4404063660",
-    "title": "Beyond bigrams: call sequencing in the common marmoset ( Callithrix jacchus ) vocal system",
-    "year": 2024,
-    "authors": [
-     "Alexandra B. Bosshard",
-     "Judith Maria Burkart",
-     "Paola Merlo"
-    ],
-    "n_authors": 6,
-    "venue": "Royal Society Open Science"
-   },
-   {
-    "citation_id": 8,
-    "id": "W4372336866",
-    "title": "Call combinations and compositional processing in wild chimpanzees",
-    "year": 2023,
-    "authors": [
-     "Maël Leroux",
-     "Anne Marijke Schel",
-     "Claudia Wilke"
-    ],
-    "n_authors": 7,
-    "venue": "Nature Communications"
-   },
-   {
-    "citation_id": 9,
+    "citation_id": 2,
     "id": "W3126837766",
     "title": "Biological conclusions about importance of order in mobbing calls vary with the reproductive context in Great Tits (Parus major)",
     "year": 2021,
@@ -445,15 +420,87 @@
     "venue": "Ibis"
    },
    {
-    "citation_id": 10,
-    "id": "W2153069826",
-    "title": "Segmental structure in banded mongoose calls",
-    "year": 2012,
+    "citation_id": 3,
+    "id": "W4390642693",
+    "title": "To what extent are call combinations in chimpanzees comparable to syntax in humans?",
+    "year": 2023,
     "authors": [
-     "W. Tecumseh Fitch"
+     "Maël Leroux"
     ],
     "n_authors": 1,
-    "venue": "BMC Biology"
+    "venue": "Revue de primatologie"
+   },
+   {
+    "citation_id": 4,
+    "id": "W3022915470",
+    "title": "Call combinations in great apes and the evolution of syntax",
+    "year": 2020,
+    "authors": [
+     "Maël Leroux",
+     "Simon W. Townsend"
+    ],
+    "n_authors": 2,
+    "venue": "Animal Behavior and Cognition"
+   },
+   {
+    "citation_id": 5,
+    "id": "W2013832123",
+    "title": "The Syntax and Meaning of Wild Gibbon Songs",
+    "year": 2006,
+    "authors": [
+     "Esther Clarke",
+     "Ulrich H. Reichard",
+     "Klaus Zuberbühler"
+    ],
+    "n_authors": 3,
+    "venue": "PLoS ONE"
+   },
+   {
+    "citation_id": 6,
+    "id": "W2985606692",
+    "title": "Syntax and compositionality in animal communication",
+    "year": 2019,
+    "authors": [
+     "Klaus Zuberbühler"
+    ],
+    "n_authors": 1,
+    "venue": "Philosophical Transactions of the Royal Society B Biological Sciences"
+   },
+   {
+    "citation_id": 7,
+    "id": "W2011451368",
+    "title": "Syntactic Structures in the Vocalizations of Wedge-Capped Capuchin Monkeys, Cebus Olivaceus",
+    "year": 1984,
+    "authors": [
+     "John G. Robinson"
+    ],
+    "n_authors": 1,
+    "venue": "Behaviour"
+   },
+   {
+    "citation_id": 8,
+    "id": "W2186946839",
+    "title": "Referential alarm calling behaviour in New World primates",
+    "year": 2012,
+    "authors": [
+     "Cristiane Cäsar",
+     "Klaus Zuberbühler"
+    ],
+    "n_authors": 2,
+    "venue": "Current Zoology"
+   },
+   {
+    "citation_id": 9,
+    "id": "W2050688900",
+    "title": "Campbell's monkeys concatenate vocalizations into context-specific call sequences",
+    "year": 2009,
+    "authors": [
+     "Karim Ouattara",
+     "Alban Lemasson",
+     "Klaus Zuberbühler"
+    ],
+    "n_authors": 3,
+    "venue": "Proceedings of the National Academy of Sciences"
    }
   ],
   "n_retrieved": 10

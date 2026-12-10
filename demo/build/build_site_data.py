@@ -1,7 +1,7 @@
 """Build the static demo's data files from the OpenAlex sample.
 
 Inputs:
-  demo/build/raw/openalex.jsonl        (from fetch_openalex.py)
+  demo/build/raw/corpus.jsonl          (from select_demo_sample.py: OpenAlex fields + production Qwen annotations)
   demo/build/ask_answers.json          (pre-generated Ask AI answers; optional)
 
 Outputs (served by GitHub Pages):
@@ -32,7 +32,7 @@ from corpus.schema import _abstract_from_inverted_index, _doi_to_str, _extract_a
 
 BUILD = ROOT / "demo" / "build"
 SITE_DATA = ROOT / "demo" / "site" / "data"
-RAW = BUILD / "raw" / "openalex.jsonl"
+RAW = BUILD / "raw" / "corpus.jsonl"            # select_demo_sample.py
 ANSWERS = BUILD / "ask_answers.json"
 CONTEXT_DIR = BUILD / "ask_context"
 
@@ -50,55 +50,53 @@ ASK_QUESTIONS = [
     "Which species show evidence of syntax in their calls?",
 ]
 
-# --- Rule-based facet tagging --------------------------------------------------
-# The production system annotates papers with an LLM (species, modality, stages, ...).
-# The demo approximates a few of those facets with keyword rules over title + abstract.
+# --- Facets from the production Qwen annotations --------------------------------
+# Each record carries annotate_qwen.py's output. Only labels from its fixed lists are used;
+# "out_of_schema" items and catch-all "Other" values are dropped.
 
-TAXA = {
-    "Birds": r"\bbirds?\b|songbirds?|avian|passerine|finch(es)?|sparrows?|parrots?|budgerigars?|chickadees?|babblers?|starlings?|warblers?|corvids?|crows?|ravens?|tits?\b|great tit|nightingales?|canar(y|ies)|wrens?|hummingbirds?|penguins?",
-    "Cetaceans": r"whales?|dolphins?|cetaceans?|porpoises?|vaquita|orcas?|odontocetes?|mysticetes?|beluga|narwhal",
-    "Primates": r"primates?|monkeys?|chimpanzees?|bonobos?|macaques?|gibbons?|marmosets?|lemurs?|baboons?|gorillas?|orangutans?|tamarins?|capuchins?|vervet",
-    "Bats": r"\bbats?\b|chiroptera|microbats?|pipistrell",
-    "Elephants": r"elephants?|loxodonta|elephas",
-    "Amphibians": r"\bfrogs?\b|treefrogs?|\btoads?\b|anurans?|amphibians?",
-    "Insects": r"insects?|crickets?|\bbees?\b|honeybees?|apis mellifera|cicadas?|katydids?|grasshoppers?|orthoptera|drosophila|\bants?\b|moths?|butterfl(y|ies)|planthoppers?|leafhoppers?|treehoppers?",
-    "Fish": r"\bfish(es)?\b|teleost|cichlids?|toadfish|midshipm[ae]n",
-    "Rodents": r"rodents?|\bmice\b|\bmouse\b|\brats?\b|gerbils?|squirrels?|prairie dogs?|mole-rats?",
-    "Pinnipeds": r"\bseals?\b|sea lions?|walrus(es)?|pinnipeds?",
-    "Other mammals": r"meerkats?|mongoose|\bdogs?\b|wolves|\bwolf\b|hyenas?|\bdeer\b|\bgoats?\b|\bhorses?\b|\bpigs?\b|\bcats?\b|giraffes?|hyrax(es)?|marsupials?|kangaroos?",
-}
-MODALITY = {
-    "Acoustic": r"acoustic|vocal|vocali[sz]ations?|\bcalls?\b|calling|\bsongs?\b|sounds?|whistles?|ultrason|infrasound|infrasonic|echolocat|audit",
-    "Visual": r"visual|colou?r(ation)?|gestur|\bdisplays?\b|facial expression",
-    "Chemical": r"chemical|pheromon|olfact|scent|odou?r",
-    "Vibrational": r"vibration|seismic|substrate-borne|substrate borne",
-    "Tactile": r"tactile|\btouch",
-}
-METHODS = {
-    "Machine learning": r"machine learning|deep learning|neural network|convolutional|\bcnns?\b|classifier|random forest|transformer model|self-supervised|unsupervised learning|clustering algorithm",
-    "Playback experiments": r"playbacks?",
-    "Passive acoustic monitoring": r"passive acoustic monitoring|\bpam\b|acoustic monitoring|hydrophones?|autonomous recorders?|acoustic recorders?",
-    "Neural / physiological": r"neurons?|neural circuit|brain|cortex|ganglia|neurophysiolog|hormone|gene expression|\bfoxp2\b",
-    "Field observation": r"field (study|observations?|recordings?)|in the wild|wild population|free-ranging|free-living",
-    "Review / synthesis": r"\breview\b|we review|meta-analysis|synthesis|overview",
-}
-THEMES = {
-    "Vocal learning": r"vocal learning|song learning|learn(ed|ing)? (songs?|calls?|vocal)|tutor|imitat|vocal production learning|mimicry",
-    "Syntax & combinatorics": r"syntax|syntactic|combinator|compositional|call sequences?|sequence structure|grammar|phonolog",
-    "Alarm & referential calls": r"alarm calls?|referential|predator-specific|anti-predator",
-    "Individual recognition": r"individual (recognition|identity|signature|distinctiveness|identification)|signature whistles?|vocal identity|individuality",
-    "Mate attraction & sexual selection": r"mate (choice|attraction)|sexual selection|courtship|female preference|male song",
-    "Conservation & monitoring": r"conservation|endangered|monitoring|population (density|trends?)|anthropogenic noise|noise pollution|shipping noise",
-    "Navigation & foraging": r"echolocat|foraging|navigation|waggle dance|food source",
-}
-
-_COMPILED = {name: {k: re.compile(v, re.I) for k, v in rules.items()} for name, rules in
-             {"taxa": TAXA, "modality": MODALITY, "methods": METHODS, "themes": THEMES}.items()}
+TAXON_GROUPS = ["Bird", "Marine Mammal", "Insect", "Bat", "Fish", "Amphibian", "Terrestrial Mammal",
+                "Primate", "Reptile"]
+FEATURES = ["Turn-taking", "Reference", "Displacement", "Syntax", "Recursion", "Semanticity",
+            "Cultural Transmission", "Vocal Learning", "Discreteness", "Individual Variation",
+            "Dialect", "Emotion/Affect"]   # "Vocal Auditory Channel" is left out: it applies to almost every paper
+MODALITIES = ["Acoustic", "Visual", "Chemical", "Tactile", "Seismic", "Electrical", "Multimodal"]
+DOMAINS = ["Species Identification", "Individual ID", "Conservation & Ecology", "Animal Welfare",
+           "Decoding / Translation", "Vocal Learning & Culture", "Human-Animal Interaction",
+           "Cross-Species Interaction", "Neuroscience", "Bioacoustic Methods", "Soundscape Ecology",
+           "Noise & Anthropogenic"]
+CONTEXTS = ["Field / Wild", "Lab / Controlled", "Captive / Zoo", "Passive Acoustic Mon.", "Playback Experiment",
+            "Citizen Science", "Simulation / Synthetic", "Existing Dataset"]
 
 
-def tag(text: str) -> dict[str, list[str]]:
-    return {facet: [label for label, rx in rules.items() if rx.search(text)]
-            for facet, rules in _COMPILED.items()}
+def _labels(items, field: str, allowed: list[str]) -> list[str]:
+    seen = []
+    for it in items or []:
+        if isinstance(it, dict) and not it.get("out_of_schema") and it.get(field) in allowed and it[field] not in seen:
+            seen.append(it[field])
+    return sorted(seen, key=allowed.index)
+
+
+def _evidence(items, field: str, allowed: list[str]) -> dict[str, str]:
+    out = {}
+    for it in items or []:
+        if isinstance(it, dict) and not it.get("out_of_schema") and it.get(field) in allowed:
+            out.setdefault(it[field], (it.get("evidence") or "").strip()[:300])
+    return out
+
+
+def facets(w: dict) -> dict:
+    species = [s for s in w.get("species") or [] if isinstance(s, dict) and s.get("name")]
+    return {
+        "taxa": _labels(species, "category", TAXON_GROUPS),
+        "features": _labels(w.get("features"), "feature", FEATURES),
+        "modality": _labels(w.get("modalities"), "modality", MODALITIES),
+        "themes": _labels(w.get("domains"), "domain", DOMAINS),
+        "methods": _labels(w.get("contexts"), "context", CONTEXTS),
+        "species": list(dict.fromkeys(s["name"].strip() for s in species))[:12],
+        "feature_evidence": _evidence(w.get("features"), "feature", FEATURES),
+        "summary": (w.get("ai_summary") or "").strip() or None,
+        "paper_type": w.get("paper_type"),
+    }
 
 
 # --- Normalisation -------------------------------------------------------------
@@ -128,7 +126,6 @@ def normalise(w: dict) -> dict | None:
     topic = w.get("primary_topic") or {}
     year = w.get("publication_year")
 
-    tags = tag(f"{title}. {abstract}")
     return {
         "id": wid,
         "title": title,
@@ -145,7 +142,7 @@ def normalise(w: dict) -> dict | None:
         "cited_by": int(w.get("cited_by_count") or 0),
         "topic": (topic.get("display_name") or "").strip() or None,
         "field": ((topic.get("subfield") or {}).get("display_name") or "").strip() or None,
-        **tags,
+        **facets(w),
     }
 
 
@@ -224,7 +221,7 @@ def main() -> None:
         "browser_model": BROWSER_MODEL,
         "query_prefix": QUERY_PREFIX,
         "built": date.today().isoformat(),
-        "source": "OpenAlex API (CC0)",
+        "source": "OpenAlex (CC0) metadata; annotations from the production Qwen pipeline",
     }, indent=2), encoding="utf-8")
 
     # Retrieval context for the pre-generated Ask AI answers.
@@ -247,12 +244,18 @@ def main() -> None:
     answers = json.loads(ANSWERS.read_text(encoding="utf-8")) if ANSWERS.exists() else {}
     by_id = {p["id"]: p for p in papers}
     ask_out = []
+    stale = []
     for q in ASK_QUESTIONS:
         a = answers.get(q)
         if not a:
             print(f"  (no answer yet for: {q})")
             continue
         ctx = contexts[q]
+        # An answer's [n] markers are positions in the context it was written from. If retrieval
+        # now returns different papers, the citations would point at the wrong records.
+        if a.get("context_ids") != [c["id"] for c in ctx]:
+            stale.append(q)
+            continue
         cited = sorted({int(n) for n in re.findall(r"\[(\d+)\]", a["answer_markdown"])})
         bad = [n for n in cited if n < 1 or n > len(ctx)]
         if bad:
@@ -267,11 +270,17 @@ def main() -> None:
                         "n_retrieved": len(ctx)})
     (SITE_DATA / "ask.json").write_text(json.dumps(ask_out, ensure_ascii=False, indent=1), encoding="utf-8")
     print(f"ask examples: {len(ask_out)}")
+    if stale:
+        print("\nSTALE Ask AI answers (retrieved context changed; rewrite them from demo/build/ask_context/):")
+        for q in stale:
+            print(f"  - {q}")
 
-    for facet in ("taxa", "modality", "methods", "themes"):
+    for facet in ("taxa", "features", "modality", "methods", "themes"):
         c = Counter(v for p in papers for v in p[facet])
         untagged = sum(1 for p in papers if not p[facet])
         print(f"{facet}: {dict(c.most_common())}  untagged={untagged}")
+    if stale:
+        raise SystemExit(1)
 
 
 if __name__ == "__main__":

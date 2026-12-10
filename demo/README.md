@@ -4,12 +4,13 @@ A small version of AniSpeakArchive that runs entirely in the browser, so it can 
 
 | Feature | Full system | Demo |
 |---|---|---|
-| Corpus | OpenAlex, filtered by a SciBERT classifier and an LLM | 476 papers from targeted OpenAlex searches |
+| Corpus | OpenAlex, filtered by a SciBERT classifier and an LLM | A ~500-paper sample of that corpus, chosen to cover each topic and linguistic feature |
 | Keyword search | BM25 (LanceDB FTS) | BM25 (MiniSearch, in browser) |
 | Semantic search | `bge-m3` on GPU | `bge-small-en-v1.5`: papers embedded at build time, queries embedded in the browser with transformers.js |
 | Fusion / rerank | RRF + cross-encoder reranker | RRF, no reranker |
-| Facets | LLM annotations | Keyword rules (taxa, modality, theme, methods) + OpenAlex topic |
-| Ask AI | Live, GPU-hosted LLM | 4 pre-generated answers that cite records retrieved from the demo corpus |
+| Facets | LLM annotations (Qwen) | The same Qwen annotations, unchanged |
+| Knowledge graph | — | Species × linguistic-feature graph (`data/graph.json`), species resolved to the GBIF taxonomy |
+| Ask AI | Live, GPU-hosted LLM | 4 pre-written answers (drafted by Claude) that cite only records retrieved from the demo corpus |
 | Accounts, bookmarks | Yes | No |
 
 ## Layout
@@ -18,15 +19,24 @@ A small version of AniSpeakArchive that runs entirely in the browser, so it can 
 demo/
   site/                    # what GitHub Pages serves
     index.html, app.js, style.css
+    explore.js             # Explore tab: species x feature heatmap over data/graph.json
     data/papers.json       # paper records + facets
     data/embeddings.bin    # float32 [n_papers x 384], same order as papers.json
     data/meta.json
     data/ask.json          # Ask AI examples with references
+    data/graph.json        # species x linguistic-feature knowledge graph
   build/
-    fetch_openalex.py      # 1. pull the paper sample from the OpenAlex API
-    build_site_data.py     # 2. normalise, tag, embed, write site/data/
-    ask_answers.json       # pre-generated Ask AI answers (cite [n] from ask_context/)
+    fetch_openalex.py      # topical OpenAlex sample; used only as the seed for select_demo_sample.py
+    slim_server_corpus.py  # 0. run ON THE SERVER: shrink final_relevant.jsonl to the fields the demo needs
+    select_demo_sample.py  # 1. pick ~500 papers from the slimmed corpus
+    build_site_data.py     # 2. normalise, embed, write site/data/
+    build_species_graph.py # 3. resolve species to GBIF, write site/data/graph.json
+    species_overrides.json # manual species fixes for step 3
+    gbif_cache.json        # every GBIF/Catalogue of Life lookup, so rebuilds are offline
+    species_review.tsv     # how each species name was resolved: check it after a rebuild
+    ask_answers.json       # pre-written Ask AI answers (cite [n] from ask_context/)
     ask_context/           # records retrieved for each example question
+    server/                # git-ignored: demo_slim.jsonl.gz and species_cache.json from the server
 ```
 
 ## Run locally
@@ -44,11 +54,17 @@ Open it through a server, not `file://`, because the page fetches its data files
 From the repo root, with the project venv active:
 
 ```bash
-python demo/build/fetch_openalex.py          # writes demo/build/raw/ (git-ignored)
+# On the server (standard library only):
+python3 slim_server_corpus.py final_relevant.jsonl demo_slim.jsonl.gz
+# Copy demo_slim.jsonl.gz and species_cache.json into demo/build/server/, then locally:
+python demo/build/select_demo_sample.py      # writes demo/build/raw/corpus.jsonl (git-ignored)
 python demo/build/build_site_data.py
+python demo/build/build_species_graph.py
 ```
 
-`build_site_data.py` writes the retrieval context for each Ask AI question to `ask_context/`, then merges `ask_answers.json`. If you change the corpus, retrieval may return different records. The build fails if an answer cites a record number that no longer exists, but an answer can still cite the wrong paper. So re-check each answer against its `ask_context/*.json` after any rebuild.
+`build_site_data.py` writes the retrieval context for each Ask AI question to `ask_context/`, then merges `ask_answers.json`. Each answer stores the IDs of the records it was written from (`context_ids`). If retrieval now returns different records, the build lists the answer as stale and exits with an error. Rewrite stale answers from `ask_context/*.json`; they may cite only those records.
+
+`build_species_graph.py` resolves species names in this order: `species_overrides.json`, the curated group words in the script (`GROUPS`), a scientific name written in the name itself, the production species cache, then the GBIF API. Group words come before the production cache because the cache maps some common words to the wrong animal (for example "dolphins" to mahi-mahi). Species–feature links are paper-level: every species in a paper is linked to every feature in it. Each link records how many taxa its paper names, so single-taxon ("direct") links can be told apart from co-reported ones.
 
 ## Deploy
 

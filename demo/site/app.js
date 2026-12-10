@@ -2,6 +2,8 @@
 // Hybrid search (MiniSearch BM25 + bge-small dense vectors, fused with RRF) running in the browser,
 // facet filtering, paper pages with citations and similar papers, and pre-generated Ask AI examples.
 
+import { loadGraph, renderExplore } from "./explore.js";
+
 const TRANSFORMERS_URL = "https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.5.1";
 const PAGE_SIZE = 20;
 const RRF_K = 60;
@@ -10,10 +12,11 @@ const DENSE_MIN_SIM = 0.60;   // below this, dense matches are treated as noise
 const DENSE_REL_WINDOW = 0.12; // keep dense matches within this of the best match
 
 const FACETS = [
-  { key: "taxa", label: "Taxa" },
+  { key: "taxa", label: "Taxon group" },
+  { key: "features", label: "Linguistic feature" },
   { key: "modality", label: "Signal modality" },
-  { key: "themes", label: "Research theme" },
-  { key: "methods", label: "Methods" },
+  { key: "themes", label: "Research domain" },
+  { key: "methods", label: "Study setting" },
   { key: "topic", label: "OpenAlex topic", single: true, limit: 12, collapsed: true },
 ];
 const SEARCH_EXAMPLES = ["dolphin signature whistles", "how do bats find food in the dark", "deep learning for bird sounds", "honeybee waggle dance"];
@@ -51,7 +54,7 @@ async function loadData() {
   });
   S.mini.addAll(papers.map((p, i) => ({
     id: i, title: p.title, abstract: p.abstract, authorsText: p.authors.join(" "), venue: p.venue || "",
-    tagsText: [...p.taxa, ...p.modality, ...p.themes, ...p.methods, p.topic || ""].join(" "),
+    tagsText: [...p.taxa, ...p.features, ...p.species, ...p.modality, ...p.themes, ...p.methods, p.topic || ""].join(" "),
   })));
 }
 
@@ -131,6 +134,7 @@ function render() {
   S.visited = (S.visited || 0) + 1;
   window.scrollTo({ top: 0 });
   if (path.startsWith("/paper/")) { S.mounted = "paper"; setNav(""); return renderPaper(decodeURIComponent(path.slice(7))); }
+  if (path === "/explore") { S.mounted = "explore"; setNav("explore"); return loadGraph().then(() => renderExplore(app, params, { esc, byId: S.byId })); }
   if (path === "/ask") { S.mounted = "ask"; setNav("ask"); return renderAsk(params); }
   if (path === "/about") { S.mounted = "about"; setNav("about"); return renderAbout(); }
   setNav("search");
@@ -313,7 +317,7 @@ function renderFilters(base, st) {
       <span>–</span><input type="number" id="yTo" placeholder="to" min="1900" max="2100" value="${st.yTo || ""}" aria-label="To year" /></div>
       <label class="facet" style="margin-top:8px"><input type="checkbox" id="oa" ${st.oa ? "checked" : ""}/> <span>Open access only</span></label>
     </details>
-    <p class="note">Taxa, modality, theme and method tags are assigned by keyword rules for this demo. The full system uses LLM annotations.</p>`;
+    <p class="note">Tags come from the production pipeline's LLM annotations (Qwen). They can be wrong; each feature on a paper page shows the evidence quoted for it.</p>`;
   el.innerHTML = html;
 
   el.querySelectorAll("input[data-facet]").forEach((cb) => cb.addEventListener("change", () => {
@@ -361,7 +365,7 @@ function authorLine(p, n = 3) {
 }
 
 function chipsFor(p, max = 6) {
-  const tags = [...p.taxa.map((t) => [t, ""]), ...p.themes.map((t) => [t, "alt"]), ...p.modality.filter((m) => m !== "Acoustic").map((t) => [t, "alt"])];
+  const tags = [...p.taxa.map((t) => [t, ""]), ...p.features.map((t) => [t, "alt"]), ...p.themes.map((t) => [t, "alt"]), ...p.modality.filter((m) => m !== "Acoustic").map((t) => [t, "alt"])];
   return tags.slice(0, max).map(([t, c]) => `<span class="chip ${c}">${esc(t)}</span>`).join("");
 }
 
@@ -440,7 +444,8 @@ function renderPaper(id) {
   }
   document.title = `${p.title} · AniSpeakArchive Demo`;
   const sim = similarTo(p);
-  const tagRows = [["Taxa", p.taxa], ["Modality", p.modality], ["Themes", p.themes], ["Methods", p.methods]].filter(([, v]) => v.length);
+  const tagRows = [["Taxa", "taxa", p.taxa], ["Modality", "modality", p.modality], ["Domain", "themes", p.themes], ["Setting", "methods", p.methods]].filter(([, , v]) => v.length);
+  const featRows = p.features.map((f) => `<li><a class="chip" style="text-decoration:none" href="#/?features=${encodeURIComponent(f)}">${esc(f)}</a>${p.feature_evidence[f] ? ` <span class="muted">“${esc(p.feature_evidence[f])}”</span>` : ""}</li>`).join("");
   app.innerHTML = `
     <article class="paper">
       <a class="back" href="#/" id="backLink">← Back</a>
@@ -454,8 +459,11 @@ function renderPaper(id) {
           ${p.oa_url ? `<a class="btn sm" href="${esc(p.oa_url)}" target="_blank" rel="noopener">Full text ↗</a>` : ""}
           <a class="btn sm" href="https://openalex.org/${esc(p.id)}" target="_blank" rel="noopener">OpenAlex ↗</a>
         </div>
+        ${p.summary ? `<section><h2>Summary <span class="muted" style="font-weight:400;font-size:13px">· LLM-generated</span></h2><p>${esc(p.summary)}</p></section>` : ""}
         <section><h2>Abstract</h2><p class="abstract">${esc(p.abstract)}</p></section>
-        ${tagRows.length ? `<section><h2>Tags</h2>${tagRows.map(([k, v]) => `<div class="chips" style="margin-bottom:6px"><span class="muted" style="font-size:13px;min-width:76px">${k}</span>${v.map((t) => `<a class="chip" style="text-decoration:none" href="#/?${k === "Taxa" ? "taxa" : k === "Modality" ? "modality" : k === "Themes" ? "themes" : "methods"}=${encodeURIComponent(t)}">${esc(t)}</a>`).join("")}</div>`).join("")}${p.topic ? `<div class="chips"><span class="muted" style="font-size:13px;min-width:76px">Topic</span><span class="chip alt">${esc(p.topic)}</span></div>` : ""}</section>` : ""}
+        ${p.species.length ? `<section><h2>Species mentioned</h2><div class="chips">${p.species.map((x) => `<span class="chip">${esc(x)}</span>`).join("")}</div></section>` : ""}
+        ${featRows ? `<section><h2>Linguistic features <span class="muted" style="font-weight:400;font-size:13px">· with the evidence the model quoted</span></h2><ul class="evidence">${featRows}</ul></section>` : ""}
+        ${tagRows.length ? `<section><h2>Tags</h2>${tagRows.map(([k, key, v]) => `<div class="chips" style="margin-bottom:6px"><span class="muted" style="font-size:13px;min-width:76px">${k}</span>${v.map((t) => `<a class="chip" style="text-decoration:none" href="#/?${key}=${encodeURIComponent(t)}">${esc(t)}</a>`).join("")}</div>`).join("")}${p.topic ? `<div class="chips"><span class="muted" style="font-size:13px;min-width:76px">Topic</span><span class="chip alt">${esc(p.topic)}</span></div>` : ""}</section>` : ""}
         <section class="cite-box"><h2>Cite</h2>
           <div class="cite-tabs"><button class="btn sm active" data-fmt="apa">APA</button><button class="btn sm" data-fmt="bib">BibTeX</button><button class="btn sm" id="copyCite" style="margin-left:auto">Copy</button></div>
           <pre class="cite" id="cite"></pre>
@@ -580,10 +588,10 @@ function renderAbout() {
       </ul>
       <h2>Demo vs. full system</h2>
       <ul>
-        <li><strong>Corpus:</strong> the full pipeline filters OpenAlex with a fine-tuned SciBERT classifier and an LLM. This demo uses ${S.papers.length} papers from targeted OpenAlex searches.</li>
-        <li><strong>Facets:</strong> the full system annotates species, modality, stages and more with an LLM. Here, tags come from keyword rules and will sometimes be wrong.</li>
+        <li><strong>Corpus:</strong> the full pipeline filters OpenAlex with a fine-tuned SciBERT classifier and an LLM. This demo is a ${S.papers.length}-paper sample of that corpus, chosen to cover each topic and linguistic feature.</li>
+        <li><strong>Annotations:</strong> species, linguistic features, modality, domain and setting come from the full system's LLM annotations (Qwen), unchanged.</li>
         <li><strong>Models:</strong> the full system uses <code>bge-m3</code> embeddings and a cross-encoder reranker on GPU. The demo uses <code>bge-small</code> with no reranker.</li>
-        <li><strong>Ask AI:</strong> the full system generates grounded answers live with a GPU-hosted LLM. The demo shows ${S.ask.length} pre-generated answers, each citing only papers retrieved from this sample.</li>
+        <li><strong>Ask AI:</strong> the full system generates grounded answers live with a GPU-hosted LLM. The demo shows ${S.ask.length} pre-written answers, drafted by Claude from the papers retrieved from this sample and citing only those papers.</li>
         <li><strong>Accounts, bookmarks and analytics</strong> are not included.</li>
       </ul>
       <h2>Data</h2>

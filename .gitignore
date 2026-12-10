@@ -69,3 +69,6 @@ demo/build/raw/
 .playwright-mcp/
 .pytest_cache/
 .DS_Store
+
+# Server data copied down for the demo build (full corpus; never commit)
+demo/build/server/
