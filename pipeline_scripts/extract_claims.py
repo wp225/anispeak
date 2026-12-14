@@ -48,7 +48,7 @@ import sys
 import time
 from datetime import datetime
 
-DEFAULT_MODEL = "/supernova/data/lekhak/models/Qwen2.5-14B-Instruct"
+DEFAULT_MODEL = "/supernova/data/model_checkpoints/Qwen2.5-14B-Instruct"
 BATCH_SIZE = 256
 MIN_ABSTRACT_CHARS = 200
 MAX_CLAIMS = 6

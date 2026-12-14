@@ -3,7 +3,7 @@ paths:
   bert_output_dir: "data/processed"
   bert_model:      "data/models/bert"
   bert_config:     "configs/bert_classifier.yaml"
-  qwen_model:      "/supernova/data/lekhak/models/Qwen2.5-14B-Instruct"
+  qwen_model:      "/supernova/data/model_checkpoints/Qwen2.5-14B-Instruct"
 
 download:
   workers: 8
@@ -21,5 +21,8 @@ qwen:
 
 claims:
   # Stance-aware claim extraction for the demo's lineage view (pipeline_scripts/extract_claims.py)
+  # Input: the curated corpus the demo and web_corpus were built from (data/final_relevant.jsonl,
+  # 6 May 2026), not the older stage-3 output in data/processed/.
+  input: "data/final_relevant.jsonl"
   output: "data/processed/claims.jsonl"
   gpu_mem_util: 0.72

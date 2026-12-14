@@ -182,10 +182,10 @@ def stage_claims(cfg: dict) -> None:
     paths      = cfg["paths"]
     claims_cfg = cfg.get("claims", {})
 
-    final_jsonl = ROOT / paths["bert_output_dir"] / "final_relevant.jsonl"
+    final_jsonl = ROOT / claims_cfg.get("input", str(Path(paths["bert_output_dir"]) / "final_relevant.jsonl"))
     if not final_jsonl.exists():
         raise FileNotFoundError(
-            f"final_relevant.jsonl not found at {final_jsonl}. Run stage qwen first."
+            f"Claims input not found at {final_jsonl}. Set claims.input in the config or run stage qwen first."
         )
     out = ROOT / claims_cfg.get("output", str(Path(paths["bert_output_dir"]) / "claims.jsonl"))
     qwen_model = paths.get("qwen_model", "/supernova/data/lekhak/models/Qwen2.5-14B-Instruct")
