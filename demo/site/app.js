@@ -4,6 +4,7 @@
 
 import { loadGraph, renderExplore, graphIndex, speciesRowKey } from "./explore.js";
 import { graphAnswer, wireGraphAnswer } from "./graphrag.js";
+import { loadLineage, renderLineage, claimsFor, STANCE } from "./lineage.js";
 
 const TRANSFORMERS_URL = "https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.5.1";
 const PAGE_SIZE = 20;
@@ -136,6 +137,7 @@ function render() {
   window.scrollTo({ top: 0 });
   if (path.startsWith("/paper/")) { S.mounted = "paper"; setNav(""); return renderPaper(decodeURIComponent(path.slice(7))); }
   if (path === "/explore") { S.mounted = "explore"; setNav("explore"); return loadGraph().then(() => renderExplore(app, params, { esc, byId: S.byId })); }
+  if (path === "/lineage") { S.mounted = "lineage"; setNav("lineage"); return loadLineage().then(() => renderLineage(app, params, { esc, byId: S.byId })); }
   if (path === "/ask") { S.mounted = "ask"; setNav("ask"); return renderAsk(params); }
   if (path === "/about") { S.mounted = "about"; setNav("about"); return renderAbout(); }
   setNav("search");
@@ -464,6 +466,7 @@ function renderPaper(id) {
         <section><h2>Abstract</h2><p class="abstract">${esc(p.abstract)}</p></section>
         ${p.species.length ? `<section><h2>Species mentioned</h2><div class="chips">${p.species.map((x) => `<span class="chip">${esc(x)}</span>`).join("")}</div></section>` : ""}
         ${featRows ? `<section><h2>Linguistic features <span class="muted">· with the evidence the model quoted</span></h2><ul class="evidence">${featRows}</ul></section>` : ""}
+        <section id="claimsSec" hidden></section>
         ${tagRows.length ? `<section><h2>Tags</h2>${tagRows.map(([k, key, v]) => `<div class="chips" style="margin-bottom:6px"><span class="muted tag-k">${k}</span>${v.map((t) => `<a class="chip" style="text-decoration:none" href="#/?${key}=${encodeURIComponent(t)}">${esc(t)}</a>`).join("")}</div>`).join("")}${p.topic ? `<div class="chips"><span class="muted tag-k">Topic</span><span class="chip alt">${esc(p.topic)}</span></div>` : ""}</section>` : ""}
         <section class="cite-box"><h2>Cite</h2>
           <div class="cite-tabs"><button class="btn sm active" data-fmt="apa">APA</button><button class="btn sm" data-fmt="bib">BibTeX</button><button class="btn sm" id="copyCite" style="margin-left:auto">Copy</button></div>
@@ -490,6 +493,21 @@ function renderPaper(id) {
     setTimeout(() => (e.target.textContent = "Copy"), 1500);
   });
   fillGraphLinks(p);
+  fillClaims(p);
+}
+
+// Stance-tagged claims for this paper, each linking to its thread in the Lineage view.
+async function fillClaims(p) {
+  await loadLineage();
+  const cs = claimsFor(p.id);
+  const sec = app.querySelector("#claimsSec");
+  if (!cs.length || !sec || S.mounted !== "paper") return;
+  const rk = (t) => t.species || t.name;
+  sec.innerHTML = `<h2>Claims <span class="muted">· stance extracted by the LLM</span></h2><ul class="evidence claims">${cs.map((c) => `<li>
+      <span class="stb s-${c.s}"><i class="sg s-${c.s}"></i>${STANCE[c.s].label}</span>
+      <a href="#/lineage?only=0&th=${encodeURIComponent(`${rk(c.taxon)}|${c.f}`)}" title="See how this claim developed">${esc(c.f)} in ${esc((c.taxon.common || c.taxon.name).replace(/^./, (x) => x.toUpperCase()))} →</a>
+      ${c.c ? `<div>${esc(c.c)}</div>` : ""}${c.q ? `<div class="muted">“${esc(c.q)}”</div>` : ""}</li>`).join("")}</ul>`;
+  sec.hidden = false;
 }
 
 // Each feature on a paper page links to its cell in the Explore heatmap, once per animal the paper names.

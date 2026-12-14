@@ -265,6 +265,7 @@ function detail(st, rows, { esc, byId }) {
   }).join("");
   return `<div class="ex-dhead"><h2>${esc(l.main)} × ${esc(f)}</h2><button class="btn sm" id="exClose" aria-label="Close">✕</button></div>
     ${l.sci ? `<p class="muted small" style="margin-top:-6px">${esc(l.sci)}</p>` : ""}
+    <p class="small"><a href="#/lineage?only=0&by=${esc(st.by)}&th=${encodeURIComponent(st.cell)}">See how these claims developed over time →</a></p>
     <p class="small">${list.length} paper${list.length === 1 ? "" : "s"}: ${nd} direct${st.count === "all" ? `, ${list.length - nd} co-reported` : ""}. Quotes are the evidence the annotation model gave.</p>
     <ul class="evlist">${items}</ul>`;
 }
