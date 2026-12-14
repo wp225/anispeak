@@ -18,3 +18,8 @@ bert:
 
 qwen:
   gpu_mem_util: 0.72
+
+claims:
+  # Stance-aware claim extraction for the demo's lineage view (pipeline_scripts/extract_claims.py)
+  output: "data/processed/claims.jsonl"
+  gpu_mem_util: 0.72

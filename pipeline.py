@@ -12,7 +12,7 @@ Each stage is resumable: already-downloaded files, already-classified papers,
 and already-indexed docs are all skipped automatically.
 
 Usage:
-  python pipeline.py                      # run all 4 stages once
+  python pipeline.py                      # run all 5 stages once
   python pipeline.py --stage bert         # run one stage only (e.g. for recovery)
   python pipeline.py --schedule 7d        # repeat full pipeline every 7 days
   python pipeline.py --schedule 12h --stage download   # schedule single stage
@@ -177,8 +177,35 @@ def stage_qwen(cfg: dict) -> None:
     )
 
 
+def stage_claims(cfg: dict) -> None:
+    log("=== Stage 4: claim extraction (lineage) ===")
+    paths      = cfg["paths"]
+    claims_cfg = cfg.get("claims", {})
+
+    final_jsonl = ROOT / paths["bert_output_dir"] / "final_relevant.jsonl"
+    if not final_jsonl.exists():
+        raise FileNotFoundError(
+            f"final_relevant.jsonl not found at {final_jsonl}. Run stage qwen first."
+        )
+    out = ROOT / claims_cfg.get("output", str(Path(paths["bert_output_dir"]) / "claims.jsonl"))
+    qwen_model = paths.get("qwen_model", "/supernova/data/lekhak/models/Qwen2.5-14B-Instruct")
+
+    run(
+        [
+            sys.executable, "-u",
+            str(ROOT / "pipeline_scripts" / "extract_claims.py"),
+            "--input",        str(final_jsonl),
+            "--output",       str(out),
+            "--model",        qwen_model,
+            "--gpu_mem_util", str(claims_cfg.get("gpu_mem_util", cfg.get("qwen", {}).get("gpu_mem_util", 0.80))),
+            "--retry-failed",   # resumable: only new papers and earlier parse failures are sent to the GPU
+        ],
+        cwd=ROOT / "pipeline_scripts",
+    )
+
+
 def stage_index(cfg: dict) -> None:
-    log("=== Stage 4: rebuild index ===")
+    log("=== Stage 5: rebuild index ===")
     paths = cfg["paths"]
 
     final_jsonl = ROOT / paths["bert_output_dir"] / "final_relevant.jsonl"
@@ -203,6 +230,7 @@ STAGES: dict[str, object] = {
     "download": stage_download,
     "bert":     stage_bert,
     "qwen":     stage_qwen,
+    "claims":   stage_claims,
     "index":    stage_index,
 }
 
